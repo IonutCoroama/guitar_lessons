@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Chitară de la zero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: răbdător, ca un profesor bun lângă tine
+   IDEA: grif-ul de lemn de palisandru văzut de sus, cum îl vezi când te uiți în jos la chitară
+   PICTURE: grif-ul mare, cu degete numerotate și corzi care vibrează
+   COLOUR and TYPE: palisandru, os, bronzul corzilor, coral pentru „ciupește acum”; Sora + Inter
+   LAYOUT: bandă de palisandru sus cu file; grif-ul domină, explicațiile sub el */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15110f);--ink:light-dark(#1d1714,#f3ede6);--mut:light-dark(#6d625a,#b3a79c);--line:light-dark(#e7e0d8,#2e2622);--card:light-dark(#f7f4f0,#1e1916);--wood:#3a2318;--bone:#f2e9d8;--hot:#ff5b3a;--ok:#1f9d5c;--bad:#e0383b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+.top{background:var(--wood);color:var(--bone);padding:22px max(5vw,16px) 0}
+.top h1{font-size:clamp(26px,4vw,40px)}
+.top p{margin:4px 0 16px;color:#d9c9b0}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{font:600 16px Inter,sans-serif;background:transparent;color:#d9c9b0;border:0;padding:12px 18px;border-radius:10px 10px 0 0;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px);max-width:1240px;margin:0 auto}
+section[hidden]{display:none}
+.picker{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.picker button,.btn{font:600 16px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.picker button[aria-pressed=true]{border-color:var(--hot);background:var(--hot);color:#fff}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.board{background:var(--card);border-radius:18px;padding:10px}
+.board svg{display:block;width:100%;height:auto}
+.str{transform-box:fill-box;transition:stroke .15s}
+.str.on{stroke:var(--hot)!important}.str.ok{stroke:var(--ok)!important}.str.bad{stroke:var(--bad)!important}
+.str.vib{animation:vib .06s linear 14}
+@keyframes vib{25%{transform:translateY(1.8px)}75%{transform:translateY(-1.8px)}}
+.dot{fill:var(--bone);stroke:#1d1714;stroke-width:2}
+.dot.on{fill:var(--hot);stroke:#fff}
+.lab{font:600 14px Inter,sans-serif;fill:var(--mut)}
+.hint{font:700 15px Sora,Inter,sans-serif;fill:var(--hot)}
+.vopts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.vopts span{font-size:14px;color:var(--mut);margin-right:4px}
+.vopts button{font:600 14px Inter,sans-serif;min-height:40px;padding:6px 14px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.vopts button[aria-pressed=true]{border-color:var(--ink);background:var(--card)}
+.row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;margin-top:20px}
+.big{font:700 clamp(30px,5vw,48px)/1.05 Sora,sans-serif}
+.mut{color:var(--mut)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+ul.leg{padding:0;margin:10px 0;list-style:none;display:grid;gap:4px}
+.note{border-left:4px solid var(--hot);padding:10px 14px;background:var(--card);border-radius:0 12px 12px 0;margin:12px 0}
+.fb{font-size:18px;padding:16px 18px;border-radius:14px;background:var(--card);margin:12px 0;min-height:64px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 16%,var(--bg))}.fb.bad{background:color-mix(in srgb,var(--bad) 14%,var(--bg))}
+.tn{text-align:center;max-width:640px;margin:0 auto}
+.tn .big{font-size:clamp(56px,12vw,96px)}
+.meter{position:relative;height:56px;margin:18px 0;border-radius:28px;background:linear-gradient(90deg,var(--bad),#f0a43a 35%,var(--ok) 47%,var(--ok) 53%,#f0a43a 65%,var(--bad));opacity:.9}
+.needle{position:absolute;top:-6px;bottom:-6px;width:6px;margin-left:-3px;left:50%;background:var(--ink);border-radius:3px;transition:left .12s}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.strs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:18px 0}
+.strs button{font:600 15px Inter,sans-serif;min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:4px}
+.strs button small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.strs button.act{border-color:var(--hot)}
+.strs button.done{border-color:var(--ok)}
+.prog{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{padding:8px 14px;border-radius:10px;background:var(--card);font:600 18px Sora,sans-serif;border:2px solid transparent}
+.chip.now{border-color:var(--hot)}
+select{font:16px Inter,sans-serif;min-height:44px;border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.warn{background:#fff3cd;color:#5a4300;padding:12px 16px;border-radius:12px;margin-bottom:16px}
+.beat{display:flex;gap:6px;margin-top:10px}.beat i{width:14px;height:14px;border-radius:50%;background:var(--line)}.beat i.on{background:var(--hot)}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.strs{grid-template-columns:repeat(3,minmax(0,1fr))}.tabs button{padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){.str.vib{animation:none}.needle{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Chitară de la zero</h1>
+  <p>Patru acorduri, un acordor și o ureche care te ascultă.</p>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="acorduri">Acorduri</button>
+    <button role="tab" data-tab="acordor">Acordor</button>
+    <button role="tab" data-tab="exersez">Exersează cu microfonul</button>
+  </nav>
+</header>
+
+<main>
+<div class="band" id="nomic" hidden><div class="warn">Microfonul nu e disponibil aici. Deschide fișierul în Chrome sau Safari pe Mac, sau de pe o adresă https pe iPhone, și permite accesul la microfon.</div></div>
+
+<section class="band" id="acorduri">
+  <div class="picker" data-picker></div>
+  <div class="vopts" data-vopts></div>
+  <div class="board"><svg viewBox="0 0 960 328" id="fb1" aria-label="Grif-ul chitării"></svg></div>
+  <p class="mut" style="font-size:14px;margin:6px 4px" id="orient"></p>
+  <div class="row">
+    <div>
+      <h2 class="big" id="cname"></h2>
+      <p id="ctip"></p>
+      <div class="acts">
+        <button class="btn main" id="arp">Arată coardă cu coardă</button>
+        <button class="btn" id="strum">Ascultă acordul</button>
+      </div>
+    </div>
+    <div>
+      <h3>Degetele mâinii stângi</h3>
+      <ul class="leg"><li><b>1</b> arătătorul</li><li><b>2</b> mijlociul</li><li><b>3</b> inelarul</li><li><b>4</b> degetul mic</li></ul>
+      <p class="mut"><b>O</b> = coarda se ciupește liberă, fără să o apeși. <b style="color:var(--bad)">X</b> = coarda nu se ciupește.</p>
+    </div>
+  </div>
+  <div class="note">
+    <h3 style="margin-bottom:8px">Cântă împreună: Sol, Mi minor, Do, Re</h3>
+    <p style="margin:0 0 10px">Asta e o succesiune pe care stau sute de cântece. Lovește corzile o dată pe fiecare bătaie și schimbă acordul când se aprinde următorul.</p>
+    <div class="prog" id="prog"></div>
+    <div class="beat" id="beat"><i></i><i></i><i></i><i></i></div>
+    <div class="acts">
+      <button class="btn main" id="play">Pornește</button>
+      <select id="bpm" aria-label="Tempo"><option value="40">Foarte rar (40 bătăi/min)</option><option value="55" selected>Rar (55)</option><option value="75">Mediu (75)</option><option value="95">Repede (95)</option></select>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="acordor" hidden>
+  <div class="tn">
+    <p class="mut" id="tstr">Alege o coardă sau las-o pe „Automat”, apoi pornește microfonul.</p>
+    <div class="big" id="tnote">–</div>
+    <div class="meter"><div class="needle" id="needle"></div></div>
+    <div class="scale"><span>prea jos</span><span>exact</span><span>prea sus</span></div>
+    <div class="fb" id="tmsg">Ciupește o coardă și lasă-o să sune.</div>
+    <div class="acts" style="justify-content:center">
+      <button class="btn main" id="tmic">Pornește microfonul</button>
+      <button class="btn" id="tauto" aria-pressed="true">Automat</button>
+    </div>
+    <div class="strs" id="tstrs"></div>
+    <p class="mut" style="font-size:14px">Apasă pe o coardă ca să auzi nota corectă. Acordează-le pe rând, de la 6 la 1. Dacă nota e prea jos, strânge încet cheia corzii; dacă e prea sus, slăbește-o.</p>
+  </div>
+</section>
+
+<section class="band" id="exersez" hidden>
+  <div class="picker" data-picker></div>
+  <div class="vopts" data-vopts></div>
+  <div class="board"><svg viewBox="0 0 960 328" id="fb2" aria-label="Grif-ul chitării"></svg></div>
+  <div class="row">
+    <div>
+      <h2 id="pstep">Pune degetele pe acord, apoi apasă Începe.</h2>
+      <div class="fb" id="pmsg">Aplicația îți spune ce coardă să ciupești, ascultă și îți zice dacă sună bine sau ce să corectezi.</div>
+      <div class="acts">
+        <button class="btn main" id="pgo">Începe</button>
+        <button class="btn" id="pskip" disabled>Sari peste coarda asta</button>
+        <button class="btn" id="pstop" disabled>Oprește</button>
+      </div>
+    </div>
+    <div>
+      <h3>Cum merge</h3>
+      <p class="mut">Ciupește câte o coardă, de la cea groasă spre cea subțire, și las-o să sune o secundă. Ține chitara aproape de microfon, într-o cameră liniștită. Acordează chitara înainte.</p>
+      <p id="pstats" class="mut"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const OPEN=[40,45,50,55,59,64];
+const SNUM=[6,5,4,3,2,1];
+const SNAME=['Mi gros','La','Re','Sol','Si','Mi subțire'];
+const NOTE=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+const FING=['','arătătorul','mijlociul','inelarul','degetul mic'];
+const CH={
+  G:{t:'Sol major (G)',f:[3,2,0,0,0,3],g:[2,1,0,0,0,3],tip:'Toate cele 6 corzi se ciupesc. Degetul 3 de pe coarda subțire e cel mai ușor de uitat.'},
+  Em:{t:'Mi minor (Em)',f:[0,2,2,0,0,0],g:[0,2,3,0,0,0],tip:'Cel mai ușor acord: doar două degete și toate corzile sună. Începe cu el.'},
+  C:{t:'Do major (C)',f:[-1,3,2,0,1,0],g:[0,3,2,0,1,0],tip:'Nu ciupi coarda 6. Ține degetele arcuite, ca inelarul să nu atingă coarda 4 și arătătorul să lase coarda 1 să sune.'},
+  D:{t:'Re major (D)',f:[-1,-1,0,2,3,2],g:[0,0,0,1,3,2],tip:'Ciupește doar 4 corzi, de la Re (4) în jos. Degetele fac un mic triunghi.'}
+};
+const ORDER=['G','Em','C','D'];
+const mf=m=>440*2**((m-69)/12);
+const nn=m=>NOTE[((m%12)+12)%12];
+const med=a=>{const s=[...a].sort((x,y)=>x-y);return s[s.length>>1]};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let cur=store.get('ch','Em'); if(!CH[cur])cur='Em';
+const $=id=>document.getElementById(id);
+
+/* ---------- grif ---------- */
+let VW=store.get('view','player'),LH=!!store.get('lh',false);
+const NX=170;let END=890,FR=4,W=956;const TOP=40,BOT=254;
+const fx=n=>NX+(END-NX)*(1-2**(-n/12))/(1-2**(-FR/12));
+const row=i=>VW==='player'?5-i:i;
+const sy=i=>58+row(i)*36;
+const X=x=>LH?W-x:x;
+const A=a=>!LH?a:a==='start'?'end':a==='end'?'start':a;
+const SW=[3.4,2.8,2.3,1.8,1.4,1.1];
+function draw(svg,key,st={}){
+  const nar=(svg.parentElement.clientWidth||900)<600;END=nar?600:890;FR=nar?3:4;W=END+66;svg.setAttribute('viewBox',`0 0 ${W} 328`);
+  const c=CH[key],P=(x,y)=>`${X(x)} ${y}`;let h=`<defs><linearGradient id="w${svg.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2c1e"/><stop offset="1" stop-color="#2b190f"/></linearGradient><linearGradient id="h${svg.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b4129"/><stop offset="1" stop-color="#3d2416"/></linearGradient></defs>`;
+  /* capul chitarii (headstock) cu chei */
+  const posts=[[NX-40,46],[NX-75,46],[NX-110,46],[NX-40,BOT-8],[NX-75,BOT-8],[NX-110,BOT-8]];
+  posts.forEach(([x,y])=>{const top=y<150,by=top?16:BOT+30;h+=`<line x1="${X(x)}" y1="${y}" x2="${X(x)}" y2="${by}" stroke="#a9adb2" stroke-width="4"/><ellipse cx="${X(x)}" cy="${by}" rx="10" ry="7" fill="#d9dcdf" stroke="#8e9297" stroke-width="1.5"/>`});
+  h+=`<path d="M${P(NX-10,TOP-4)} L${P(44,28)} Q${P(14,26)} ${P(14,52)} L${P(14,BOT-10)} Q${P(14,BOT+14)} ${P(44,BOT+12)} L${P(NX-10,BOT+4)} Z" fill="url(#h${svg.id})" stroke="#2b190f" stroke-width="2"/>`;
+  posts.forEach(([x,y])=>h+=`<circle cx="${X(x)}" cy="${y}" r="6" fill="#c8cacd" stroke="#6f7378"/>`);
+  h+=`<rect x="${LH?W-END:NX}" y="${TOP}" width="${END-NX}" height="${BOT-TOP}" rx="3" fill="url(#w${svg.id})"/>`;
+  [3].forEach(n=>h+=`<circle cx="${X((fx(n-1)+fx(n))/2)}" cy="${(TOP+BOT)/2}" r="8" fill="#e9dfcf" opacity=".45"/>`);
+  for(let n=1;n<=FR;n++){h+=`<line x1="${X(fx(n))}" y1="${TOP}" x2="${X(fx(n))}" y2="${BOT}" stroke="#c8cacd" stroke-width="3.5"/><text class="lab" text-anchor="middle" x="${X((fx(n-1)+fx(n))/2)}" y="318">tasta ${n}</text>`}
+  h+=`<rect x="${LH?W-NX:NX-9}" y="${TOP-2}" width="9" height="${BOT-TOP+4}" rx="2" fill="#efe6d2"/>`;
+  h+=`<text class="hint" text-anchor="middle" x="${X(80)}" y="318">${LH?'capul chitării →':'← capul chitării'}</text>`;
+  h+=`<text class="lab" text-anchor="${A('end')}" x="${X(END)}" y="28">${LH?'← spre corpul chitării':'spre corpul chitării →'}</text>`;
+  c.f.forEach((f,i)=>{
+    const y=sy(i),s=st[i]||'',col=f<0?'#8a7a6a':'#d4b07a',r=row(i),pi=r<3?r:8-r,[px,py]=posts[pi];
+    h+=`<line x1="${X(NX-9)}" y1="${y}" x2="${X(px)}" y2="${py}" stroke="${col}" stroke-width="${SW[i]}" opacity="${f<0?.45:.85}"/>`;
+    h+=`<line class="str ${s}" data-s="${i}" x1="${X(NX-9)}" y1="${y}" x2="${X(END)}" y2="${y}" stroke="${col}" stroke-width="${SW[i]+(s?1.5:0)}" opacity="${f<0?.45:1}"/>`;
+    h+=`<text class="lab" text-anchor="${A('start')}" x="${X(END+8)}" y="${y+5}">${SNUM[i]} ${SNAME[i].split(' ')[0]}</text>`;
+    if(f<0)h+=`<circle cx="${X(NX-22)}" cy="${y}" r="12" fill="var(--bone)"/><text x="${X(NX-22)}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--bad)">X</text>`;
+    else if(f===0)h+=`<circle cx="${X(NX-22)}" cy="${y}" r="12" fill="var(--bone)"/><circle cx="${X(NX-22)}" cy="${y}" r="6.5" fill="none" stroke="#1d1714" stroke-width="2.2"/>`;
+    else{const x=X((fx(f-1)+fx(f))/2+6);h+=`<circle class="dot ${s==='on'?'on':''}" data-d="${i}" cx="${x}" cy="${y}" r="15"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="700" fill="${s==='on'?'#fff':'#1d1714'}" pointer-events="none">${c.g[i]}</text>`}
+  });
+  svg.innerHTML=h;
+}
+function vopts(){
+  document.querySelectorAll('[data-vopts]').forEach(v=>v.innerHTML=`<span>Vedere:</span><button data-view="player" aria-pressed="${VW==='player'}">Cum îl vezi tu când cânți</button><button data-view="photo" aria-pressed="${VW==='photo'}">Coarda groasă sus</button><button data-lh aria-pressed="${LH}">Sunt stângaci</button>`);
+  const side=LH?'dreapta':'stânga';
+  $('orient').textContent=VW==='player'
+    ?`Așa vezi griful când te apleci peste chitară: capul chitării (cu cheile) e în ${side}, coarda subțire (1) e sus, iar coarda groasă (6) e jos, cea mai apropiată de tine.`
+    :`Varianta clasică din cărți: coarda groasă (6) e sus, coarda subțire (1) jos. Capul chitării (cu cheile) e tot în ${side}.`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vopts] button');if(!b)return;
+  if(b.dataset.view){VW=b.dataset.view;store.set('view',VW)}else{LH=!LH;store.set('lh',LH)}
+  vopts();draw($('fb1'),cur);pr.on?pdraw():draw($('fb2'),cur)});
+function flash(i,ms=900){document.querySelectorAll(`.str[data-s="${i}"]`).forEach(l=>{l.classList.remove('vib');void l.getBBox();l.classList.add('on','vib');setTimeout(()=>l.classList.remove('on','vib'),ms)})}
+
+function pickers(){
+  document.querySelectorAll('[data-picker]').forEach(p=>{
+    p.innerHTML=ORDER.map(k=>`<button data-k="${k}" aria-pressed="${k===cur}">${CH[k].t}</button>`).join('');
+  });
+}
+function setChord(k){cur=k;store.set('ch',k);pickers();draw($('fb1'),k);if(!pr.on)draw($('fb2'),k);$('cname').textContent=CH[k].t;$('ctip').textContent=CH[k].tip;stats()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-picker] button');if(b){if(pr.on)prStop();setChord(b.dataset.k)}});
+
+/* ---------- sunet ---------- */
+let ctx;
+function ac(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx}
+const cache={};
+function pluck(freq,when,vol=.35){
+  const sr=ctx.sampleRate,key=Math.round(freq*10);let b=cache[key];
+  if(!b){const N=Math.round(sr/freq),len=Math.floor(sr*2.4);b=ctx.createBuffer(1,len,sr);const d=b.getChannelData(0),r=new Float32Array(N);
+    for(let i=0;i<N;i++)r[i]=Math.random()*2-1;let p=0;for(let i=0;i<len;i++){const q=(p+1)%N,v=r[p];d[i]=v;r[p]=.4985*(v+r[q]);p=q}
+    for(let i=0;i<400;i++)d[len-1-i]*=i/400;cache[key]=b}
+  const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.playbackRate.value=freq*(Math.round(sr/freq)+.5)/sr;g.gain.value=vol;s.connect(g).connect(ctx.destination);s.start(when)
+}
+function play(key,arp){ac();const c=CH[key],t0=ctx.currentTime+.05;let k=0;
+  c.f.forEach((f,i)=>{if(f<0)return;const dt=arp?k*.5:k*.035;pluck(mf(OPEN[i]+f),t0+dt,arp?.4:.22);setTimeout(()=>flash(i,arp?600:900),dt*1000+50);
+    if(arp&&f>0)setTimeout(()=>{document.querySelectorAll(`.dot[data-d="${i}"]`).forEach(d=>{d.classList.add('on');setTimeout(()=>d.classList.remove('on'),500)})},dt*1000+50);k++})}
+$('arp').onclick=()=>play(cur,true);
+$('strum').onclick=()=>play(cur,false);
+
+/* ---------- cântă împreună ---------- */
+const SONG=['G','Em','C','D'];let tm=0,beat=0;
+function prog(n){$('prog').innerHTML=SONG.map((k,i)=>`<span class="chip ${i===n?'now':''}">${k}</span>`).join('')}
+prog(-1);
+$('play').onclick=()=>{
+  if(tm){clearInterval(tm);tm=0;$('play').textContent='Pornește';prog(-1);document.querySelectorAll('#beat i').forEach(x=>x.classList.remove('on'));return}
+  ac();beat=0;$('play').textContent='Oprește';const ms=60000/+$('bpm').value;
+  const tick=()=>{const n=Math.floor(beat/4)%4,b=beat%4;if(b===0){prog(n);setChord(SONG[n]);}
+    document.querySelectorAll('#beat i').forEach((x,j)=>x.classList.toggle('on',j===b));
+    play(SONG[n],false);beat++};
+  tick();tm=setInterval(tick,ms)};
+
+/* ---------- microfon ---------- */
+let an,buf,stream,raf=0,mode=null,fc=0;
+async function micOn(){
+  ac();if(stream)return true;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('nomic').hidden=false;return false}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+  catch(e){$('nomic').hidden=false;return false}
+  const src=ctx.createMediaStreamSource(stream);an=ctx.createAnalyser();an.fftSize=4096;buf=new Float32Array(an.fftSize);src.connect(an);
+  cancelAnimationFrame(raf);loop();return true}
+function micOff(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;an=null}cancelAnimationFrame(raf);mode=null}
+function detect(){
+  an.getFloatTimeDomainData(buf);const n=buf.length;let mu=0;for(let i=0;i<n;i++)mu+=buf[i];mu/=n;let r=0;for(let i=0;i<n;i++){buf[i]-=mu;r+=buf[i]*buf[i]}r=Math.sqrt(r/n);
+  if(r<.004)return{rms:r,f:0,q:0};
+  const sr=ctx.sampleRate,maxL=Math.ceil(sr/70),Wn=Math.min(2048,n-maxL-2),c=new Float32Array(maxL+2);
+  for(let l=0;l<=maxL+1;l++){let s=0,e1=0,e2=0;for(let j=0;j<Wn;j++){const a=buf[j],b=buf[j+l];s+=a*b;e1+=a*a;e2+=b*b}c[l]=2*s/(e1+e2+1e-12)}
+  const pk=[];let l=1;while(l<=maxL&&c[l]>0)l++;
+  while(l<=maxL){while(l<=maxL&&c[l]<=0)l++;let bp=-1,bv=-1;while(l<=maxL&&c[l]>0){if(c[l]>bv){bv=c[l];bp=l}l++}if(bp>0&&l<=maxL)pk.push([bp,bv])}
+  if(!pk.length)return{rms:r,f:0,q:0};
+  const K=Math.max(...pk.map(p=>p[1])),p=pk.find(x=>x[1]>=.88*K);let T=p[0];
+  const a=c[T-1],b=c[T],d=c[T+1],den=a-2*b+d;if(den){const sh=(a-d)/(2*den);if(Math.abs(sh)<1)T+=sh}
+  return{rms:r,f:sr/T,q:p[1]}}
+function loop(){raf=requestAnimationFrame(loop);if(!an||(fc++&1))return;const p=detect(),now=performance.now();
+  if(mode==='tuner')tuner(p,now);else if(mode==='practice')practice(p,now)}
+
+/* ---------- acordor ---------- */
+let tsel=-1,hist=[],quiet=0;
+$('tstrs').innerHTML=OPEN.map((m,i)=>`<button data-i="${i}">${SNUM[i]} ${SNAME[i]}<small>${nn(m)} · ${mf(m).toFixed(1)} Hz</small></button>`).join('');
+$('tstrs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tsel=+b.dataset.i;ac();pluck(mf(OPEN[tsel]),ctx.currentTime+.02,.45);
+  $('tauto').setAttribute('aria-pressed','false');marks();$('tstr').textContent=`Acordezi coarda ${SNUM[tsel]} (${SNAME[tsel]}), nota ${nn(OPEN[tsel])}.`};
+$('tauto').onclick=()=>{tsel=-1;$('tauto').setAttribute('aria-pressed','true');marks();$('tstr').textContent='Automat: recunosc singur coarda pe care o ciupești.'};
+function marks(act){document.querySelectorAll('#tstrs button').forEach((b,i)=>b.classList.toggle('act',i===(tsel>=0?tsel:act)))}
+$('tmic').onclick=async()=>{if(mode==='tuner'){micOff();$('tmic').textContent='Pornește microfonul';return}
+  if(await micOn()){mode='tuner';$('tmic').textContent='Oprește microfonul';$('tmsg').textContent='Te ascult. Ciupește o coardă.'}};
+function tuner(p,now){
+  const msg=$('tmsg');
+  if(!p.f||p.q<.8){if(p.rms<.006&&now-quiet>700){hist=[];msg.className='fb';msg.textContent='Ciupește o coardă și lasă-o să sune.'}return}
+  quiet=now;hist.push(p.f);if(hist.length>5)hist.shift();const f=med(hist);
+  let i=tsel;if(i<0){let best=1e9;OPEN.forEach((m,k)=>{const d=Math.abs(Math.log2(f/mf(m)));if(d<best){best=d;i=k}})}
+  const cents=1200*Math.log2(f/mf(OPEN[i])),m=Math.round(69+12*Math.log2(f/440));
+  $('tnote').textContent=nn(m);marks(i);
+  $('needle').style.left=(50+Math.max(-50,Math.min(50,cents)))+'%';
+  const far=Math.abs(cents)>100?` Ești încă departe, cam ${Math.round(Math.abs(cents)/100)} semitonuri.`:'';
+  if(Math.abs(cents)<=5){msg.className='fb ok';msg.textContent=`Coarda ${SNUM[i]} e acordată. Treci la următoarea.`}
+  else if(cents<0){msg.className='fb bad';msg.textContent=`Coarda ${SNUM[i]} e prea jos (${Math.round(cents)} cenți). Strânge încet cheia corzii, ca nota să urce.${far}`}
+  else{msg.className='fb bad';msg.textContent=`Coarda ${SNUM[i]} e prea sus (+${Math.round(cents)} cenți). Slăbește încet cheia corzii, ca nota să coboare.${far}`}
+}
+
+/* ---------- exersează ---------- */
+const pr={on:false,steps:[],k:0,st:{},phase:'wait',t:0,vals:[],floor:.005,cool:0};
+function stats(){const s=store.get('done',{});const n=s[cur]||0;$('pstats').textContent=n?`Ai cântat corect ${CH[cur].t} de ${n} ${n===1?'dată':'ori'}.`:'Încă n-ai exersat acordul ăsta cu microfonul.'}
+function pdraw(){draw($('fb2'),cur,pr.st)}
+function say(t,cls=''){const m=$('pmsg');m.className='fb '+cls;m.textContent=t}
+function ask(){const i=pr.steps[pr.k],f=CH[cur].f[i],g=CH[cur].g[i];pr.st[i]='on';pdraw();
+  $('pstep').textContent=`Ciupește coarda ${SNUM[i]} (${SNAME[i]})`+(f>0?`, apăsată cu ${FING[g]} (${g}) în tasta ${f}.`:', liberă, fără să o apeși.')}
+$('pgo').onclick=async()=>{
+  if(!await micOn())return;
+  const c=CH[cur];pr.on=true;pr.steps=c.f.map((f,i)=>f<0?-1:i).filter(i=>i>=0);pr.k=0;pr.st={};pr.phase='wait';pr.cool=performance.now()+400;mode='practice';
+  const mute=c.f.map((f,i)=>f<0?SNUM[i]:0).filter(Boolean);
+  say(mute.length?`La acest acord nu ciupi coarda ${mute.join(' și ')}. Te ascult.`:'Te ascult.');
+  $('pgo').disabled=true;$('pskip').disabled=false;$('pstop').disabled=false;ask()};
+$('pskip').onclick=()=>{const i=pr.steps[pr.k];pr.st[i]='';next()};
+$('pstop').onclick=()=>prStop();
+function prStop(){pr.on=false;if(mode==='practice')micOff();$('pgo').disabled=false;$('pskip').disabled=true;$('pstop').disabled=true;$('pgo').textContent='Începe';$('pstep').textContent='Pune degetele pe acord, apoi apasă Începe.';draw($('fb2'),cur)}
+function next(){pr.k++;if(pr.k<pr.steps.length){ask();return}
+  const all=pr.steps.every(i=>pr.st[i]==='ok');
+  if(all){const s=store.get('done',{});s[cur]=(s[cur]||0)+1;store.set('done',s);stats()}
+  pr.on=false;mode=null;micOff();pdraw();$('pgo').disabled=false;$('pgo').textContent='Încă o dată';$('pskip').disabled=true;$('pstop').disabled=true;
+  $('pstep').textContent=all?'Bravo! Toate corzile sună curat.':'Gata runda asta.';
+  say(all?'Acum lovește toate corzile odată cu pana, de sus în jos, și ascultă: ar trebui să sune ca în „Ascultă acordul”.':'Unele corzi au fost sărite. Mai încearcă o dată, încet.',all?'ok':'')}
+function practice(p,now){
+  pr.floor=p.rms<pr.floor?p.rms:pr.floor+(p.rms-pr.floor)*.02;
+  if(pr.phase==='wait'){if(now>pr.cool&&p.rms>.012&&p.rms>pr.floor*2.2){pr.phase='cap';pr.t=now;pr.vals=[]}return}
+  if(now-pr.t>80&&p.f&&p.q>=.8)pr.vals.push(p.f);
+  if(now-pr.t>480){pr.phase='wait';pr.cool=now+450;judge()}}
+function judge(){
+  const i=pr.steps[pr.k],f=CH[cur].f[i],g=CH[cur].g[i];
+  if(pr.vals.length<4){pr.st[i]='bad';pdraw();flash(i);
+    say(`Nu se aude o notă clară: coarda ${SNUM[i]} sună înăbușit sau bâzâie. `+(f>0?`Apasă mai ferm cu vârful degetului ${g}, aproape de bara metalică a tastei ${f}. `:'')+`Ține degetele arcuite ca să nu atingă coarda ${SNUM[i]}. Dacă n-ai ciupit-o, ciupește mai tare.`,'bad');return}
+  const r=diagnose(i,f,g,med(pr.vals));
+  if(r.ok){pr.st[i]='ok';say(r.msg||`Coarda ${SNUM[i]} sună corect.`,'ok');pdraw();setTimeout(()=>{if(pr.on)next()},700)}
+  else{pr.st[i]='bad';pdraw();say(r.msg,'bad')}}
+function diagnose(i,f,g,hz){
+  const exp=OPEN[i]+f,m=69+12*Math.log2(hz/440),d=m-exp,dm=((d%12)+18)%12-6,heard=nn(Math.round(m));
+  const dOpen=(((m-OPEN[i])%12)+18)%12-6;
+  if(Math.abs(dm)<=.35)return{ok:true,msg:Math.abs(dm)>.2?`Coarda ${SNUM[i]} e bună, dar puțin falsă. Verifică-o în Acordor.`:''};
+  if(f>0&&Math.abs(dOpen)<=.5)return{msg:`Coarda ${SNUM[i]} sună liberă (${heard}), ca și cum n-ar fi apăsată. Apasă cu vârful degetului ${g} (${FING[g]}) în tasta ${f}, chiar lângă bara metalică dinspre corpul chitării.`};
+  if(f===0&&dm>.5&&dm<4.5)return{msg:`Coarda ${SNUM[i]} trebuie să sune liberă, dar se aude ${heard}: un deget o apasă. Ridică și arcuiește degetele, să atingă doar corzile lor.`};
+  if(Math.abs(dm)<=.6)return{msg:`Se aude aproape nota bună, dar fals. Acordează coarda ${SNUM[i]} în Acordor, apoi încearcă din nou.`};
+  if(f>0&&Math.abs(Math.abs(dm)-1)<=.4)return{msg:dm>0?`Se aude ${heard}, cu o tastă prea sus. Mută degetul ${g} înapoi în tasta ${f}, spre capul chitării.`:`Se aude ${heard}, cu o tastă prea jos. Mută degetul ${g} în tasta ${f}, spre corpul chitării.`};
+  return{msg:`Se aude ${heard}, dar aici trebuie ${nn(exp)}. Verifică dacă ai ciupit coarda ${SNUM[i]} (${SNAME[i]}). Coarda 1 e cea mai subțire, coarda 6 cea mai groasă.`}}
+
+/* ---------- file ---------- */
+function tab(t){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  ['acorduri','acordor','exersez'].forEach(s=>$(s).hidden=s!==t);store.set('tab',t);
+  if(t==='acorduri')draw($('fb1'),cur);if(t==='exersez'&&!pr.on)draw($('fb2'),cur);
+  if(t!=='acordor'&&mode==='tuner'){micOff();$('tmic').textContent='Pornește microfonul'}
+  if(t!=='exersez'&&pr.on)prStop();
+  if(t!=='acorduri'&&tm)$('play').click()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+vopts();setChord(cur);tab(store.get('tab','acorduri'));
+let rw=0;addEventListener('resize',()=>{clearTimeout(rw);rw=setTimeout(()=>{draw($('fb1'),cur);pr.on?pdraw():draw($('fb2'),cur)},150)});
+if(!window.isSecureContext&&location.protocol!=='file:')$('nomic').hidden=false;
+}
+</script>
+</body>
+</html>
